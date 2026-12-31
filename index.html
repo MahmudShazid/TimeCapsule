@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeCapsule — SDG 10 Digital Legacy Vault (SEU CS Spark 2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      background: #090d14;
+      color: #e2e8f0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .surface {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hidden-view { display: none !important; }
+    .nav-active { background: #f8fafc; color: #090d14; font-weight: 600; }
+    .nav-idle { color: #94a3b8; }
+    .nav-idle:hover { background: rgba(255, 255, 255, 0.06); color: #f8fafc; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      #authGate, #appSidebar, #appHeader, #simBanner, #toast, .no-print { display: none !important; }
+      #printSheet { display: block !important; border: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Top Simulation Disclosure Banner -->
+  <div id="simBanner" class="sticky top-0 z-30 bg-[#1a1509]/95 backdrop-blur border-b border-amber-500/30 px-4 py-2 text-[11px] text-amber-200 flex flex-wrap items-center justify-between gap-2 no-print">
+    <div class="flex items-center gap-2">
+      <span class="sim-badge">SIMULATED</span>
+      <span data-i18n="banner_text">Client-side prototype with synthetic data only. Auth, storage, SMS/WhatsApp, email dispatch, and receipts are simulated in browser memory/localStorage.</span>
+    </div>
+    <button onclick="openMenu('docs')" class="underline font-semibold text-amber-300 hover:text-amber-100">View /docs &amp; Credentials</button>
+  </div>
+
+  <!-- RBAC AUTH GATE -->
+  <div id="authGate" class="min-h-[calc(100vh-37px)] flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 surface rounded-2xl overflow-hidden shadow-2xl">
+      <div class="lg:col-span-6 p-7 bg-slate-950/75 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between space-y-6">
+        <div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center mono font-bold">TC</div>
+              <div>
+                <div class="font-bold text-white leading-none">TimeCapsule</div>
+                <div class="text-[11px] text-slate-400 mt-1" data-i18n="tag_line">SDG 10 • Digital Legacy &amp; Dead Man's Switch</div>
+              </div>
+            </div>
+            <button onclick="toggleLang()" class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-800 lang-btn">বাংলা</button>
+          </div>
+
+          <h1 class="text-2xl font-bold text-white mt-6 leading-snug" data-i18n="auth_title">Accessible asset handover with RBAC demo access.</h1>
+          <p class="text-xs text-slate-400 mt-2.5 leading-relaxed" data-i18n="auth_copy">Built for SEU CS Spark 2026 (Domain B: SDG 10, Target 10.2). Judges can sign in immediately with one-click pre-created credentials for Owner or Nominee without registration.</p>
+
+          <div class="mt-5 space-y-2">
+            <div class="text-[11px] mono uppercase tracking-wider text-slate-400 flex items-center gap-2">
+              <span>Pre-Created Demo Credentials (RBAC)</span>
+              <span class="sim-badge">SIMULATED</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2 text-xs">
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-white">Owner (Vault Creator)</div>
+                  <div class="mono text-[11px] text-slate-400">owner.demo@timecapsule.local / Owner#2026</div>
+                </div>
+                <button onclick="quickDemoLogin('owner')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-[11px]">1-Click Owner</button>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-white">Nominee (Recipient &amp; Ack)</div>
+                  <div class="mono text-[11px] text-slate-400">nominee.demo@timecapsule.local / Nominee#2026</div>
+                </div>
+                <button onclick="quickDemoLogin('nominee')" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-[11px]">1-Click Nominee</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 mono">
+          <span>SEU CS SPARK 2026 • SDG 10.2</span>
+          <span>SYNTHETIC DATA ONLY</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 p-7 space-y-5 flex flex-col justify-center">
+        <div>
+          <h2 class="text-lg font-semibold text-white" data-i18n="manual_login_title">Manual Role Sign-In</h2>
+          <p class="text-xs text-slate-400 mt-1" data-i18n="manual_login_sub">Enter one of the demo accounts on the left or test role switching inside the app.</p>
+        </div>
+
+        <form onsubmit="manualLogin(event)" class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Email</label>
+            <input id="loginEmail" type="email" required value="owner.demo@timecapsule.local" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Password</label>
+            <input id="loginPass" type="password" required value="Owner#2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-semibold text-xs" data-i18n="sign_in">Sign In with Demo Credentials</button>
+        </form>
+
+        <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400 space-y-1.5">
+          <div class="font-semibold text-slate-200 flex items-center gap-2">
+            <span>Mock SSO Notice</span>
+            <span class="sim-badge">SIMULATED</span>
+          </div>
+          <p>No external OAuth or paid messaging APIs are invoked. All actions run locally in your browser with instant reset.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden-view min-h-[calc(100vh-37px)] flex flex-col lg:flex-row">
+    <!-- Sidebar Menu -->
+    <aside id="appSidebar" class="w-full lg:w-64 surface border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col shrink-0 lg:sticky lg:top-[37px] lg:h-[calc(100vh-37px)] z-20">
+      <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div>
+          <div class="font-bold text-white text-base leading-none">TimeCapsule</div>
+          <div class="text-[10px] mono text-emerald-400 mt-1">SDG 10.2 • RBAC</div>
+        </div>
+        <button onclick="toggleLang()" class="px-2.5 py-1 rounded-md border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-800 lang-btn">বাংলা</button>
+      </div>
+
+      <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto flex-1">
+        <button data-menu="overview" onclick="openMenu('overview')" class="menu-btn nav-active px-3.5 py-2.5 rounded-xl text-sm text-left whitespace-nowrap transition" data-i18n="menu_overview">Overview</button>
+        <button data-menu="assets" onclick="openMenu('assets')" class="menu-btn nav-idle px-3.5 py-2.5 rounded-xl text-sm text-left whitespace-nowrap transition flex items-center justify-between gap-2">
+          <span data-i18n="menu_assets">Assets</span>
+          <span id="badgeAssets" class="text-[11px] mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button data-menu="nominees" onclick="openMenu('nominees')" class="menu-btn nav-idle px-3.5 py-2.5 rounded-xl text-sm text-left whitespace-nowrap transition flex items-center justify-between gap-2">
+          <span data-i18n="menu_nominees">Nominees</span>
+          <span id="badgeNominees" class="text-[11px] mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button data-menu="dispatch" onclick="openMenu('dispatch')" class="menu-btn nav-idle px-3.5 py-2.5 rounded-xl text-sm text-left whitespace-nowrap transition flex items-center justify-between gap-2">
+          <span data-i18n="menu_dispatch">Dispatch &amp; Receipts</span>
+          <span id="badgeReceipts" class="text-[11px] mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button data-menu="docs" onclick="openMenu('docs')" class="menu-btn nav-idle px-3.5 py-2.5 rounded-xl text-sm text-left whitespace-nowrap transition" data-i18n="menu_docs">/docs</button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800/80 space-y-2.5">
+        <div class="px-3 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="activeRoleBadge" class="text-[10px] mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">OWNER</span>
+            <span class="sim-badge">DEMO</span>
+          </div>
+          <div id="userEmailLabel" class="text-[11px] mono text-slate-400 truncate">owner.demo@timecapsule.local</div>
+          <div class="grid grid-cols-2 gap-1 pt-1">
+            <button onclick="quickDemoLogin('owner')" class="text-[10px] py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">Owner</button>
+            <button onclick="quickDemoLogin('nominee')" class="text-[10px] py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">Nominee</button>
+          </div>
+        </div>
+        <button onclick="signOut()" class="w-full py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/25" data-i18n="sign_out">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader" class="surface border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-[37px] z-10">
+        <div class="flex items-center gap-3">
+          <h2 id="menuTitle" class="text-base lg:text-lg font-semibold text-white">Overview</h2>
+          <span id="switchStatePill" class="text-[11px] mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ACTIVE</span>
+          <span class="sim-badge">SIMULATED</span>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="openHandoverReport()" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-semibold" data-i18n="btn_pdf">PDF Report / Print</button>
+          <button onclick="resetDemo()" class="px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 text-xs hover:bg-slate-800" data-i18n="btn_reset">Reset Demo</button>
+        </div>
+      </header>
+
+      <main class="p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <!-- OVERVIEW -->
+        <section id="view-overview" class="menu-view space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="surface rounded-2xl p-5">
+              <div class="text-xs text-slate-400" data-i18n="kpi_timer">Check-in Countdown</div>
+              <div id="kpiTimer" class="text-2xl font-bold text-white mono mt-2">30d</div>
+              <div class="text-xs text-slate-500 mt-1" data-i18n="kpi_grace">+ 5d grace period</div>
+            </div>
+            <div class="surface rounded-2xl p-5">
+              <div class="text-xs text-slate-400" data-i18n="kpi_assets">Assets</div>
+              <div id="kpiAssets" class="text-2xl font-bold text-white mono mt-2">0</div>
+              <div class="text-xs text-slate-500 mt-1" data-i18n="kpi_assets_sub">Included in handover PDF</div>
+            </div>
+            <div class="surface rounded-2xl p-5">
+              <div class="text-xs text-slate-400" data-i18n="kpi_nominees">Nominees</div>
+              <div id="kpiNominees" class="text-2xl font-bold text-white mono mt-2">0</div>
+              <div class="text-xs text-slate-500 mt-1" data-i18n="kpi_nominees_sub">Email + SMS + WhatsApp (Mock)</div>
+            </div>
+            <div class="surface rounded-2xl p-5">
+              <div class="text-xs text-slate-400" data-i18n="kpi_ack">Receipts Confirmed</div>
+              <div id="kpiAck" class="text-2xl font-bold text-emerald-300 mono mt-2">0/0</div>
+              <div class="text-xs text-slate-500 mt-1" data-i18n="kpi_ack_sub">Simulated Ack tracking</div>
+            </div>
+          </div>
+
+          <div class="surface rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="max-w-xl space-y-1.5">
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-semibold text-white" data-i18n="switch_title">Dead Man's Switch Control</h3>
+                <span class="sim-badge">SIMULATED</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed" data-i18n="switch_desc">Owner can reset the heartbeat or trigger a simulated handover batch; Nominees can view the handover PDF and acknowledge receipts.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btnAlive" onclick="checkInAlive()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold" data-i18n="btn_alive">I'm Alive (Reset 30d)</button>
+              <button id="btnTrigger" onclick="triggerDispatch()" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold" data-i18n="btn_trigger">Trigger Handover (Simulated)</button>
+            </div>
+          </div>
+
+          <div class="surface rounded-2xl p-5 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
+            <div><strong class="text-white">Role Permissions Matrix:</strong> Owner (CRUD assets/nominees, trigger, reset demo) • Nominee (read-only handover PDF &amp; receipt acknowledgement)</div>
+            <button onclick="openMenu('docs')" class="text-sky-300 hover:underline font-semibold">Full /docs</button>
+          </div>
+        </section>
+
+        <!-- ASSETS -->
+        <section id="view-assets" class="menu-view hidden-view space-y-5">
+          <div id="assetFormCard" class="surface rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-semibold text-white" data-i18n="add_asset_title">Add Asset (Synthetic Demo Data)</h3>
+              <span class="sim-badge">LOCAL STORAGE</span>
+            </div>
+            <form onsubmit="addAsset(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <input id="assetTitle" required placeholder="Title (e.g. Demo Bank FDR)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+              <input id="assetRef" required placeholder="Reference / Locker ID" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white mono outline-none" />
+              <input id="assetValue" placeholder="Approx. Value (BDT)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+              <input id="assetGuide" placeholder="Claim docs / branch notes" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+              <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold" data-i18n="btn_save_asset">+ Save Asset</button>
+            </form>
+          </div>
+          <div id="assetCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- NOMINEES -->
+        <section id="view-nominees" class="menu-view hidden-view space-y-5">
+          <div id="nomineeFormCard" class="surface rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-semibold text-white" data-i18n="add_nom_title">Add Nominee (Email + SMS + WhatsApp)</h3>
+              <span class="sim-badge">SIMULATED DISPATCH</span>
+            </div>
+            <form onsubmit="addNominee(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <input id="nomName" required placeholder="Full Name" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+              <input id="nomEmail" type="email" required placeholder="Demo Email (e.g. demo@example.com)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+              <input id="nomPhone" required placeholder="Demo Phone (+8801700000000)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white mono outline-none" />
+              <input id="nomRel" required placeholder="Relation (Spouse, Parent)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+              <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold" data-i18n="btn_save_nom">+ Add Nominee</button>
+            </form>
+          </div>
+          <div id="nomineeCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- DISPATCH & RECEIPTS -->
+        <section id="view-dispatch" class="menu-view hidden-view space-y-4">
+          <div class="surface rounded-2xl p-6 space-y-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-semibold text-white" data-i18n="receipt_title">Delivery &amp; Receipt Log</h3>
+              <span class="sim-badge">SIMULATED</span>
+            </div>
+            <p class="text-xs text-slate-400" data-i18n="receipt_desc">No real emails, SMS, or WhatsApp messages are transmitted. Status transitions (Queued → Sent → Delivered → Acknowledged) are simulated in-browser for judging.</p>
+          </div>
+          <div id="receiptList" class="space-y-3"></div>
+        </section>
+
+        <!-- /DOCS -->
+        <section id="view-docs" class="menu-view hidden-view">
+          <div class="surface rounded-2xl p-6 lg:p-8 space-y-6 max-w-4xl text-sm text-slate-300 leading-relaxed">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+              <div>
+                <h3 class="text-2xl font-bold text-white">TimeCapsule — /docs</h3>
+                <p class="text-xs text-slate-400 mt-1">SEU CS Spark 2026 Preliminary Round • Submission Documentation</p>
+              </div>
+              <span class="sim-badge">SIMULATED BUILD</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h4 class="font-semibold text-white">1. Project Overview &amp; UN SDG Target</h4>
+              <p class="text-xs text-slate-300"><strong>Domain:</strong> Domain B — UN SDG 10 (Reduced Inequalities), <strong>Target 10.2</strong> (empowering and promoting social, economic, and political inclusion). Families without formal legal advisors often lose track of informal savings, policies, or claim steps; TimeCapsule organizes reference metadata, claim checklists, and printable handover summaries.</p>
+              <p class="text-xs text-slate-400"><strong>Known Limitations:</strong> Single-file client-side prototype; no backend database, no live SMTP/SMS/WhatsApp delivery, no cryptographic key escrow, and no real-world legal validity.</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <h4 class="font-semibold text-white">2. Pre-Created RBAC Demo Credentials</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-800">
+                  <thead class="bg-slate-900 text-slate-300">
+                    <tr>
+                      <th class="p-2.5 border-b border-slate-800">Role</th>
+                      <th class="p-2.5 border-b border-slate-800">Email</th>
+                      <th class="p-2.5 border-b border-slate-800">Password</th>
+                      <th class="p-2.5 border-b border-slate-800">Scope</th>
+                    </tr>
+                  </thead>
+                  <tbody class="mono text-[11px]">
+                    <tr>
+                      <td class="p-2.5 border-b border-slate-800 text-emerald-300">Owner</td>
+                      <td class="p-2.5 border-b border-slate-800">owner.demo@timecapsule.local</td>
+                      <td class="p-2.5 border-b border-slate-800">Owner#2026</td>
+                      <td class="p-2.5 border-b border-slate-800 sans">Assets, nominees, switch check-in &amp; trigger</td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5 border-b border-slate-800 text-sky-300">Nominee</td>
+                      <td class="p-2.5 border-b border-slate-800">nominee.demo@timecapsule.local</td>
+                      <td class="p-2.5 border-b border-slate-800">Nominee#2026</td>
+                      <td class="p-2.5 border-b border-slate-800 sans">Read-only handover PDF &amp; receipt acknowledgement</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <h4 class="font-semibold text-white">3. System Setup &amp; Repeatable Test Steps</h4>
+              <p class="text-xs text-slate-300">Open <code>index.html</code> directly in any modern browser or serve via any static HTTPS host (no build step required). Test: (1) 1-click Owner login, (2) Add synthetic asset &amp; nominee, (3) Trigger Handover, (4) Switch to Nominee &amp; acknowledge receipt, (5) Print/Save PDF.</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <h4 class="font-semibold text-white">4. Third-Party &amp; Generative AI Disclosure</h4>
+              <p class="text-xs text-slate-300"><strong>Third-Party Assets:</strong> Tailwind CSS CDN, Google Fonts (Inter, Hind Siliguri, JetBrains Mono). <strong>AI Contribution:</strong> Generative AI assisted in drafting UI layout structure, bilingual copy, and RBAC simulation scaffolding; team reviewed, integrated, and tested all flows. <strong>Simulations:</strong> Authentication, persistence, Email/SMS/WhatsApp dispatches, and receipt webhooks are 100% simulated.</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <h4 class="font-semibold text-white">5. Data Privacy &amp; Security Note</h4>
+              <p class="text-xs text-slate-300">All seeded records are synthetic/dummy data. Never store real NIDs, passwords, banking PINs, or private API keys in this client-side build or public repository.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- FORMATTED HANDOVER REPORT (Print / Save as PDF) -->
+        <section id="printSheet" class="bg-white text-slate-900 rounded-2xl p-7 space-y-5 border border-slate-300">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+            <div>
+              <p class="text-xs mono uppercase text-slate-500">Simulated Legacy Summary • Synthetic Demo Data</p>
+              <h3 class="text-2xl font-bold text-slate-900">TimeCapsule — Asset Handover Form</h3>
+              <p id="pdfMeta" class="text-xs text-slate-600 mt-1 mono"></p>
+            </div>
+            <button onclick="window.print()" class="no-print px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Save as PDF / Print</button>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Designated Nominees (Demo)</h4>
+            <div id="pdfNominees" class="text-xs space-y-1"></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2.5 border-b">Asset</th>
+                  <th class="p-2.5 border-b">Reference</th>
+                  <th class="p-2.5 border-b">Approx. Value</th>
+                  <th class="p-2.5 border-b">Claim Checklist</th>
+                </tr>
+              </thead>
+              <tbody id="pdfAssetsBody"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 border-t border-slate-200 pt-3">Disclaimer (SIMULATED): Store references and claim instructions only—never banking PINs or passwords. Delivery receipts shown in the app are simulated client-side states.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 no-print">
+    <div class="surface rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <h4 id="confirmTitle" class="text-base font-semibold text-white">Confirm action</h4>
+      <p id="confirmDesc" class="text-xs text-slate-400 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirm()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs text-slate-300">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-white text-slate-950 text-xs font-semibold shadow-xl z-50"></div>
+
+  <script>
+    const DEMO_ACCOUNTS = {
+      owner: { role: "owner", label: "OWNER", name: "Demo Owner", email: "owner.demo@timecapsule.local", pass: "Owner#2026" },
+      nominee: { role: "nominee", label: "NOMINEE", name: "Demo Nominee", email: "nominee.demo@timecapsule.local", pass: "Nominee#2026" }
+    };
+
+    const COPY = {
+      en: {
+        banner_text: "Client-side prototype with synthetic data only. Auth, storage, SMS/WhatsApp, email dispatch, and receipts are simulated in browser memory/localStorage.",
+        tag_line: "SDG 10 • Digital Legacy & Dead Man's Switch",
+        auth_title: "Accessible asset handover with RBAC demo access.",
+        auth_copy: "Built for SEU CS Spark 2026 (Domain B: SDG 10, Target 10.2). Judges can sign in immediately with one-click pre-created credentials for Owner or Nominee without registration.",
+        manual_login_title: "Manual Role Sign-In",
+        manual_login_sub: "Enter one of the demo accounts on the left or test role switching inside the app.",
+        sign_in: "Sign In with Demo Credentials", sign_out: "Sign Out",
+        menu_overview: "Overview", menu_assets: "Assets", menu_nominees: "Nominees", menu_dispatch: "Dispatch & Receipts", menu_docs: "/docs",
+        btn_pdf: "PDF Report / Print", btn_reset: "Reset Demo",
+        kpi_timer: "Check-in Countdown", kpi_grace: "+ 5d grace period", kpi_assets: "Assets", kpi_assets_sub: "Included in handover PDF",
+        kpi_nominees: "Nominees", kpi_nominees_sub: "Email + SMS + WhatsApp (Mock)", kpi_ack: "Receipts Confirmed", kpi_ack_sub: "Simulated Ack tracking",
+        switch_title: "Dead Man's Switch Control",
+        switch_desc: "Owner can reset the heartbeat or trigger a simulated handover batch; Nominees can view the handover PDF and acknowledge receipts.",
+        btn_alive: "I'm Alive (Reset 30d)", btn_trigger: "Trigger Handover (Simulated)",
+        add_asset_title: "Add Asset (Synthetic Demo Data)", btn_save_asset: "+ Save Asset",
+        add_nom_title: "Add Nominee (Email + SMS + WhatsApp)", btn_save_nom: "+ Add Nominee",
+        receipt_title: "Delivery & Receipt Log",
+        receipt_desc: "No real emails, SMS, or WhatsApp messages are transmitted. Status transitions (Queued -> Sent -> Delivered -> Acknowledged) are simulated in-browser for judging."
+      },
+      bn: {
+        banner_text: "শুধুমাত্র সিন্থেটিক ডেটা দিয়ে তৈরি ক্লায়েন্ট-সাইড প্রোটোটাইপ। Auth, স্টোরেজ, SMS/WhatsApp, ইমেইল ও রিসিপ্ট সবই সিমুলেটেড।",
+        tag_line: "SDG 10 • ডিজিটাল লিগ্যাসি ও ডেড ম্যানস সুইচ",
+        auth_title: "RBAC ডেমো অ্যাক্সেসসহ সম্পদ হস্তান্তর ব্যবস্থা।",
+        auth_copy: "SEU CS Spark 2026 (Domain B: SDG 10, Target 10.2)-এর জন্য তৈরি। জাজরা রেজিস্ট্রেশন ছাড়াই Owner, Nominee বা Admin হিসেবে ঢুকতে পারবেন।",
+        manual_login_title: "ম্যানুয়াল রোল সাইন-ইন",
+        manual_login_sub: "বামের ডেমো ক্রেডেনশিয়াল ব্যবহার করুন অথবা অ্যাপের ভেতর রোল বদলে দেখুন।",
+        sign_in: "ডেমো ক্রেডেনশিয়ালে সাইন ইন", sign_out: "লগআউট",
+        menu_overview: "ওভারভিউ", menu_assets: "সম্পদ", menu_nominees: "নমিনি", menu_dispatch: "ডিসপ্যাচ ও রিসিপ্ট", menu_docs: "/docs",
+        btn_pdf: "PDF রিপোর্ট / প্রিন্ট", btn_reset: "ডেমো রিসেট",
+        kpi_timer: "চেক-ইন কাউন্টডাউন", kpi_grace: "+ ৫ দিন গ্রেস পিরিয়ড", kpi_assets: "সম্পদ", kpi_assets_sub: "হ্যান্ডওভার PDF-এ যুক্ত",
+        kpi_nominees: "নমিনি", kpi_nominees_sub: "Email + SMS + WhatsApp (Mock)", kpi_ack: "রিসিপ্ট নিশ্চিত", kpi_ack_sub: "সিমুলেটেড Ack ট্র্যাকিং",
+        switch_title: "ডেড ম্যানস সুইচ কন্ট্রোল",
+        switch_desc: "Owner টাইমার রিসেট বা সিমুলেটেড হ্যান্ডওভার ট্রিগার করতে পারে; Nominee রিসিপ্ট নিশ্চিত করে।",
+        btn_alive: "আমি নিরাপদ (৩০ দিন রিসেট)", btn_trigger: "হ্যান্ডওভার ট্রিগার (সিমুলেটেড)",
+        add_asset_title: "সম্পদ যুক্ত করুন (সিন্থেটিক ডেটা)", btn_save_asset: "+ সম্পদ সেভ করুন",
+        add_nom_title: "নমিনি যুক্ত করুন (Email + SMS + WhatsApp)", btn_save_nom: "+ নমিনি যুক্ত করুন",
+        receipt_title: "ডেলিভারি ও রিসিপ্ট লগ",
+        receipt_desc: "কোনো আসল ইমেইল, SMS বা WhatsApp পাঠানো হয় না। স্টেট পরিবর্তনগুলো ব্রাউজারে সিমুলেটেড।"
+      }
+    };
+
+    const SEED = {
+      lang: "en",
+      session: null,
+      daysLeft: 30,
+      status: "ACTIVE",
+      assets: [
+        { id: "a1", title: "Demo Savings FDR", ref: "DEMO-FDR-101", value: "5,00,000 BDT (Demo)", guide: "Synthetic claim checklist & branch ref" },
+        { id: "a2", title: "Demo Term Policy", ref: "DEMO-POL-204", value: "10,00,000 BDT (Demo)", guide: "Sample policy folder location" }
+      ],
+      nominees: [
+        { id: "n1", name: "Nadia Karim (Demo)", email: "nadia.demo@example.local", phone: "+8801700000001", relation: "Spouse" }
+      ],
+      receipts: []
+    };
+
+    const STORAGE_KEY = "tc_spark26_rbac_v1";
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(SEED);
+      } catch {
+        return structuredClone(SEED);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+    let activeMenu = "overview";
+    let pendingConfirm = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function askConfirm(title, desc, fn) {
+      pendingConfirm = fn;
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmDesc").textContent = desc;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+    function closeConfirm() { pendingConfirm = null; document.getElementById("confirmModal").classList.add("hidden"); }
+    document.getElementById("confirmOkBtn").onclick = () => { if (pendingConfirm) pendingConfirm(); closeConfirm(); };
+
+    function toggleLang() { state.lang = state.lang === "en" ? "bn" : "en"; saveState(); render(); }
+
+    function quickDemoLogin(roleKey) {
+      const acc = DEMO_ACCOUNTS[roleKey];
+      if (!acc) return;
+      state.session = { role: acc.role, label: acc.label, name: acc.name, email: acc.email };
+      saveState();
+      toast(`Signed in as ${acc.label} (Simulated)`);
+      render();
+    }
+
+    function manualLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      const match = Object.values(DEMO_ACCOUNTS).find(a => a.email === email && a.pass === pass);
+      if (!match) {
+        return toast("Invalid demo credentials. Use one of the pre-created accounts.");
+      }
+      state.session = { role: match.role, label: match.label, name: match.name, email: match.email };
+      saveState();
+      toast(`Signed in as ${match.label}`);
+      render();
+    }
+
+    function signOut() { state.session = null; saveState(); render(); }
+    function openMenu(menu) { activeMenu = menu; render(); }
+
+    function checkInAlive() {
+      if (state.session?.role !== "owner") return toast("Only Owner can reset the check-in timer.");
+      state.daysLeft = 30;
+      state.status = "ACTIVE";
+      saveState();
+      toast("Timer reset to 30 days (Simulated)");
+      render();
+    }
+
+    function triggerDispatch() {
+      if (state.session?.role !== "owner") return toast("Only Owner can trigger handover.");
+      if (!state.nominees.length) return toast("Add at least one nominee first.");
+      askConfirm(
+        "Trigger simulated handover?",
+        "Creates simulated SMS, WhatsApp, and Email receipt records for all nominees (no external messages sent).",
+        () => {
+          state.daysLeft = 0;
+          state.status = "TRIGGERED";
+          const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          state.receipts = state.nominees.map(n => ({
+            id: "r_" + Math.random().toString(36).slice(2, 8),
+            nomineeId: n.id,
+            name: n.name,
+            email: n.email,
+            phone: n.phone,
+            channels: "Email + SMS + WhatsApp (SIMULATED)",
+            stage: "sent",
+            updatedAt: now,
+            ackAt: null
+          }));
+          saveState();
+          activeMenu = "dispatch";
+          toast("Simulated dispatch batch created");
+          render();
+        }
+      );
+    }
+
+    function advanceReceipt(id, stage) {
+      const role = state.session?.role;
+      if (stage === "acknowledged" && !["nominee", "owner"].includes(role)) {
+        return toast("Switch to Nominee or Owner to confirm receipt acknowledgement.");
+      }
+      const r = state.receipts.find(x => x.id === id);
+      if (!r) return;
+      r.stage = stage;
+      r.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (stage === "acknowledged") r.ackAt = new Date().toISOString().slice(0, 16).replace("T", " ") + " (SIM)";
+      saveState();
+      toast(`Receipt marked ${stage.toUpperCase()}`);
+      render();
+    }
+
+    function addAsset(e) {
+      e.preventDefault();
+      if (state.session?.role !== "owner") return toast("Only Owner can add assets.");
+      state.assets.unshift({
+        id: "a_" + Date.now(),
+        title: document.getElementById("assetTitle").value.trim(),
+        ref: document.getElementById("assetRef").value.trim(),
+        value: document.getElementById("assetValue").value.trim() || "N/A",
+        guide: document.getElementById("assetGuide").value.trim() || "Synthetic checklist"
+      });
+      e.target.reset();
+      saveState();
+      toast("Asset saved (Local)");
+      render();
+    }
+
+    function removeAsset(id) {
+      if (state.session?.role !== "owner") return toast("Only Owner can remove assets.");
+      askConfirm("Remove asset?", "Remove this synthetic asset from the demo vault?", () => {
+        state.assets = state.assets.filter(a => a.id !== id);
+        saveState();
+        toast("Asset removed");
+        render();
+      });
+    }
+
+    function addNominee(e) {
+      e.preventDefault();
+      if (state.session?.role !== "owner") return toast("Only Owner can add nominees.");
+      state.nominees.push({
+        id: "n_" + Date.now(),
+        name: document.getElementById("nomName").value.trim(),
+        email: document.getElementById("nomEmail").value.trim(),
+        phone: document.getElementById("nomPhone").value.trim(),
+        relation: document.getElementById("nomRel").value.trim()
+      });
+      e.target.reset();
+      saveState();
+      toast("Nominee added (Local)");
+      render();
+    }
+
+    function removeNominee(id) {
+      if (state.session?.role !== "owner") return toast("Only Owner can remove nominees.");
+      askConfirm("Remove nominee?", "Remove this nominee from the demo list?", () => {
+        state.nominees = state.nominees.filter(n => n.id !== id);
+        saveState();
+        toast("Nominee removed");
+        render();
+      });
+    }
+
+    function openHandoverReport() {
+      document.getElementById("printSheet").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetDemo() {
+      if (state.session?.role !== "owner") {
+        return toast("Only Owner can reset demo data.");
+      }
+      askConfirm("Reset demo data?", "Restores synthetic seed assets, nominees, and clears receipts.", () => {
+        const session = state.session;
+        state = structuredClone(SEED);
+        state.session = session;
+        saveState();
+        toast("Demo state reset");
+        render();
+      });
+    }
+
+    function render() {
+      const dict = COPY[state.lang] || COPY.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll(".lang-btn").forEach(b => b.textContent = state.lang === "en" ? "বাংলা" : "English");
+
+      const authed = !!state.session;
+      document.getElementById("authGate").classList.toggle("hidden-view", authed);
+      document.getElementById("appShell").classList.toggle("hidden-view", !authed);
+      if (!authed) return;
+
+      const role = state.session.role;
+      document.getElementById("activeRoleBadge").textContent = state.session.label;
+      document.getElementById("userEmailLabel").textContent = state.session.email;
+
+      document.querySelectorAll(".menu-view").forEach(v => v.classList.add("hidden-view"));
+      document.getElementById("view-" + activeMenu).classList.remove("hidden-view");
+      document.querySelectorAll(".menu-btn").forEach(b => {
+        const on = b.getAttribute("data-menu") === activeMenu;
+        b.className = `menu-btn ${on ? "nav-active" : "nav-idle"} px-3.5 py-2.5 rounded-xl text-sm text-left whitespace-nowrap transition flex items-center justify-between gap-2`;
+      });
+      document.getElementById("menuTitle").textContent = dict["menu_" + activeMenu] || "/docs";
+
+      const isOwner = role === "owner";
+      document.getElementById("btnAlive").disabled = !isOwner;
+      document.getElementById("btnTrigger").disabled = !isOwner;
+      document.getElementById("assetFormCard").classList.toggle("hidden-view", !isOwner);
+      document.getElementById("nomineeFormCard").classList.toggle("hidden-view", !isOwner);
+
+      const ackCount = state.receipts.filter(r => r.stage === "acknowledged").length;
+      document.getElementById("switchStatePill").textContent = state.status;
+      document.getElementById("kpiTimer").textContent = state.status === "ACTIVE" ? `${state.daysLeft}d` : "TRIGGERED";
+      document.getElementById("kpiAssets").textContent = state.assets.length;
+      document.getElementById("kpiNominees").textContent = state.nominees.length;
+      document.getElementById("kpiAck").textContent = `${ackCount}/${state.receipts.length}`;
+      document.getElementById("badgeAssets").textContent = state.assets.length;
+      document.getElementById("badgeNominees").textContent = state.nominees.length;
+      document.getElementById("badgeReceipts").textContent = state.receipts.length;
+
+      document.getElementById("assetCards").innerHTML = state.assets.map(a => `
+        <div class="surface rounded-2xl p-5 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-white">${a.title}</div>
+            <div class="text-xs mono text-emerald-300 mt-1">${a.ref}</div>
+            <div class="text-xs text-slate-400 mt-1">${a.value} • ${a.guide}</div>
+          </div>
+          ${isOwner ? `<button onclick="removeAsset('${a.id}')" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>` : `<span class="text-[10px] mono text-slate-500">READ-ONLY</span>`}
+        </div>
+      `).join("") || `<p class="text-xs text-slate-500">No synthetic assets saved.</p>`;
+
+      document.getElementById("nomineeCards").innerHTML = state.nominees.map(n => `
+        <div class="surface rounded-2xl p-5 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-white">${n.name} <span class="text-xs text-slate-400">(${n.relation})</span></div>
+            <div class="text-xs text-sky-300 mt-1">${n.email}</div>
+            <div class="text-xs mono text-slate-400 mt-0.5">${n.phone}</div>
+          </div>
+          ${isOwner ? `<button onclick="removeNominee('${n.id}')" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>` : `<span class="text-[10px] mono text-slate-500">READ-ONLY</span>`}
+        </div>
+      `).join("") || `<p class="text-xs text-slate-500">No nominees added.</p>`;
+
+      const stageStyle = {
+        queued: "bg-slate-800 text-slate-300",
+        sent: "bg-amber-500/15 text-amber-300",
+        delivered: "bg-sky-500/15 text-sky-300",
+        acknowledged: "bg-emerald-500/15 text-emerald-300"
+      };
+
+      document.getElementById("receiptList").innerHTML = state.receipts.map(r => `
+        <div class="surface rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-white">${r.name}</span>
+              <span class="text-[11px] mono px-2 py-0.5 rounded-full ${stageStyle[r.stage] || ""}">${r.stage.toUpperCase()}</span>
+              <span class="sim-badge">SIMULATED</span>
+            </div>
+            <div class="text-xs text-slate-400">${r.email} • <span class="mono">${r.phone}</span> • ${r.channels}</div>
+            <div class="text-[11px] mono text-slate-500">Updated: ${r.updatedAt}${r.ackAt ? " • Ack: " + r.ackAt : ""}</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="advanceReceipt('${r.id}','delivered')" class="px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800">Mark Delivered (Sim)</button>
+            <button onclick="advanceReceipt('${r.id}','acknowledged')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400">Acknowledge Receipt (Sim)</button>
+          </div>
+        </div>
+      `).join("") || `<div class="surface rounded-2xl p-5 text-xs text-slate-400">No simulated dispatch batches yet. Sign in as Owner and trigger handover from Overview.</div>`;
+
+      document.getElementById("pdfMeta").textContent = `Viewer Role: ${state.session.label} • Status: ${state.status} • Generated: ${new Date().toLocaleString()} • SYNTHETIC DATA`;
+      document.getElementById("pdfNominees").innerHTML = state.nominees.map(n => `<div>• <strong>${n.name}</strong> (${n.relation}) — ${n.email} | ${n.phone}</div>`).join("") || "<div>None</div>";
+      document.getElementById("pdfAssetsBody").innerHTML = state.assets.map(a => `
+        <tr>
+          <td class="p-2.5 border-b font-medium">${a.title}</td>
+          <td class="p-2.5 border-b mono">${a.ref}</td>
+          <td class="p-2.5 border-b">${a.value}</td>
+          <td class="p-2.5 border-b">${a.guide}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="p-3 text-slate-500">No assets recorded.</td></tr>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
