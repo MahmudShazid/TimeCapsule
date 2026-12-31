@@ -47,7 +47,5 @@ Client-side prototype built for **SEU CS Spark 2026** (Round 1: Online Prelimina
 * **Generative AI contribution:** AI assisted in drafting UI scaffolding, bilingual copy, and simulation logic; the team reviewed, adapted, integrated, and tested the submission[cite: 6, 15].
 * **Simulated components:** Auth, `localStorage` persistence, Email/SMS/WhatsApp dispatches, and delivery/receipt webhooks[cite: 6, 15, 16].
 
-## Known Limitations & Safety
-* No real backend database, live SMTP/SMS/WhatsApp delivery, cryptographic key escrow, or legal validity[cite: 15].
-* Never store real NIDs, passwords, banking PINs, or API keys in this repo or app[cite: 6, 9, 15, 16].
-* Submission freeze: no commits after **31 December 2026, 6:00 PM (BST)**[cite: 3, 5, 10].
+
+
